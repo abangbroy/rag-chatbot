@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1" # weekly evals-friendly smoke run
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      # Lean install: heavy deps (torch, streamlit, gemini sdk) are lazily
+      # imported, so unit/integration tests run without them.
+      - run: >
+          pip install fastapi uvicorn chromadb pydantic pyyaml python-dotenv
+          httpx pytest pytest-cov ruff
+      - run: ruff check .
+      - run: python -m pytest tests/ --cov --cov-report=term --cov-fail-under=80
+
+  # Evals gate: runs the harness against the golden set with a real provider.
+  # Disabled by default (needs GEMINI_API_KEY); enable by setting the secret.
+  evals:
+    if: ${{ vars.RUN_EVALS == 'true' }}
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: >
+          pip install fastapi uvicorn chromadb pydantic pyyaml python-dotenv
+          sentence-transformers google-generativeai streamlit
+      - run: echo "GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}" >> $GITHUB_ENV
+      - run: python main.py --ingest
+      - run: python main.py --eval

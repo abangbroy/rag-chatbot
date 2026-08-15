@@ -1,0 +1,11 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+.coverage
+.chroma/
+.logs/
+evals/.cache.jsonl
+evals/results.json
+documents/*
+!documents/HOW_TO_ADD_DOCUMENTS.txt

@@ -1,0 +1,11 @@
+ADD YOUR DOCUMENTS HERE
+=======================
+
+1. Drop files into this folder (.md and .txt work out of the box).
+2. Run:  python main.py
+3. Chat with your documents.
+
+Supported: .md, .markdown, .txt
+With one extra install (pip install ".[docs]"): .pdf, .docx, .html
+
+This instruction file is ignored by the chatbot - it will not appear in answers.

@@ -1,0 +1,31 @@
+# Edit freely - no code changes needed.
+# Chunk sizes are in approximate tokens (1 token ~ 4 characters).
+
+rag:
+  chunk_target_tokens: 400   # max chunk size
+  chunk_overlap_tokens: 64   # overlap between consecutive chunks
+  top_k: 5                   # chunks retrieved per question
+  refusal_similarity_threshold: 0.30  # below this top similarity -> refuse to answer
+                                     # run `python main.py --calibrate` to measure the right value
+
+llm:
+  provider: gemini           # gemini (default, free tier) | openai | ollama | stub (offline testing)
+  gemini_model: gemini-2.0-flash
+  openai_model: gpt-4o-mini
+  ollama_model: llama3.2
+  ollama_base_url: http://localhost:11434
+  max_retries: 3             # retries on transient LLM failures (429/timeout)
+  retry_base_seconds: 1.0    # exponential backoff base (1s, 2s, 4s...)
+
+evals:
+  # Judge provider for scoring answers. "auto" = use the generator provider if it's
+  # a real one, else fall back to any configured real key (so a stub generator is
+  # never judged by itself). Choose a *different* model/provider from the generator
+  # for the strongest signal.
+  judge_provider: auto       # auto | gemini | openai | ollama | stub
+  # judge_model: gemini-2.0-flash   # optional explicit judge model
+  corpus: generic            # generic | <name> -> looks for evals/corpus/<name>.jsonl
+
+api:
+  host: 127.0.0.1            # local only by default - see README before exposing
+  port: 8000
